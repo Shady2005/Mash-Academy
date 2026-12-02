@@ -233,6 +233,7 @@ return [
     'outside_egypt' => 'لو أنت خارج مصر',
     'instapay' => 'إنستا باي (InstaPay)',
     'e_wallet_method' => 'محفظة إلكترونية / فودافون كاش',
+    'telda' => 'تيلدا (Telda)',
     'fawry_coming_soon' => 'فوري — قريباً',
     'paypal' => 'باي بال (PayPal)',
     'binance_pay' => 'بينانس باي (Binance Pay)',

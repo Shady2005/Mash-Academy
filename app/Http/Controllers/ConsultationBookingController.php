@@ -152,9 +152,13 @@ class ConsultationBookingController extends Controller
 
         if ($isPaid) {
             $method = (string) $request->input('payment_method', PaymentRequest::METHOD_INSTAPAY);
-            $isInternational = in_array($method, [PaymentRequest::METHOD_PAYPAL, PaymentRequest::METHOD_BINANCE], true);
+            $allowsHandleOrEmail = in_array($method, [
+                PaymentRequest::METHOD_TELDA,
+                PaymentRequest::METHOD_PAYPAL,
+                PaymentRequest::METHOD_BINANCE,
+            ], true);
             $rules['payment_method'] = ['nullable', 'string', \Illuminate\Validation\Rule::in(PaymentRequest::ALLOWED_METHODS)];
-            $rules['phone'] = $isInternational ? ['required', 'string', 'min:4', 'max:120'] : ['required', 'string', 'min:8', 'max:30'];
+            $rules['phone'] = $allowsHandleOrEmail ? ['required', 'string', 'min:3', 'max:120'] : ['required', 'string', 'min:8', 'max:30'];
             $rules['screenshot'] = ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
             $rules['promo_code'] = ['nullable', 'string', 'max:64'];
         }

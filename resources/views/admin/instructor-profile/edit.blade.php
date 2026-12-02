@@ -192,11 +192,45 @@
                                         </div>
                                     </div>
 
-                                    {{-- 3. Fawry (Coming Soon — Disabled) --}}
+                                    {{-- 3. Telda (تيلدا) --}}
+                                    <div class="border rounded-3 p-3 mb-3 bg-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div class="fw-bold small">
+                                                <i class="bi bi-credit-card-2-front-fill text-navy me-1" aria-hidden="true"></i>3. Telda (تيلدا)
+                                            </div>
+                                            <div class="form-check form-switch mb-0">
+                                                <input class="form-check-input" type="checkbox" id="telda_enabled" name="telda_enabled" value="1"
+                                                       {{ old('telda_enabled', $instructor->telda_enabled) ? 'checked' : '' }}>
+                                                <label class="form-check-label small fw-semibold" for="telda_enabled">Active</label>
+                                            </div>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-md-6">
+                                                <label for="telda_username" class="form-label small fw-semibold">Telda Username (e.g. @username)</label>
+                                                <div class="input-group input-group-sm">
+                                                    <input type="text" id="telda_username" name="telda_username"
+                                                           value="{{ old('telda_username', $instructor->formattedTeldaUsername()) }}"
+                                                           placeholder="@username"
+                                                           class="form-control @error('telda_username') is-invalid @enderror" maxlength="100">
+                                                    <button type="button" class="btn btn-ma-outline" data-copy-target="#telda_username">{{ __('messages.copy') }}</button>
+                                                </div>
+                                                <div class="form-text">The <code>@</code> symbol is added automatically if omitted.</div>
+                                                @error('telda_username') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="telda_qr" class="form-label small fw-semibold">Telda QR Image (Optional)</label>
+                                                <input type="file" id="telda_qr" name="telda_qr" accept="image/png,image/jpeg,image/webp"
+                                                       class="form-control form-control-sm @error('telda_qr') is-invalid @enderror">
+                                                @error('telda_qr') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- 4. Fawry (Coming Soon — Disabled) --}}
                                     <div class="border rounded-3 p-3 bg-body opacity-75 d-flex flex-wrap justify-content-between align-items-center gap-2">
                                         <div class="small">
                                             <i class="bi bi-shop me-1 text-muted" aria-hidden="true"></i>
-                                            <strong class="text-muted">3. Fawry / فوري</strong>
+                                            <strong class="text-muted">4. Fawry / فوري</strong>
                                             <span class="text-muted ms-1">— Automated Fawry reference codes will appear here once enabled.</span>
                                         </div>
                                         <span class="badge bg-black-badge">Coming Soon / قريباً</span>
@@ -386,6 +420,7 @@
                         $qrCards = [
                             ['key' => 'instapay', 'label' => 'InstaPay', 'url' => $instructor->instapayQrUrl(), 'active' => $instructor->instapay_active ?? true, 'sub' => $instructor->instapay_handle_or_link ?: $instructor->instapay_note],
                             ['key' => 'wallet', 'label' => 'Vodafone Cash / E-Wallet', 'url' => $instructor->walletQrUrl(), 'active' => (bool) $instructor->wallet_active, 'sub' => $instructor->wallet_number],
+                            ['key' => 'telda', 'label' => 'Telda', 'url' => $instructor->teldaQrUrl(), 'active' => (bool) $instructor->telda_enabled, 'sub' => $instructor->formattedTeldaUsername()],
                             ['key' => 'paypal', 'label' => 'PayPal', 'url' => $instructor->paypalQrUrl(), 'active' => (bool) $instructor->paypal_active, 'sub' => $instructor->paypal_link_or_email],
                             ['key' => 'binance', 'label' => 'Binance Pay', 'url' => $instructor->binanceQrUrl(), 'active' => (bool) $instructor->binance_active, 'sub' => $instructor->binance_pay_id],
                         ];

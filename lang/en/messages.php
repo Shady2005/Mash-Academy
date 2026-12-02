@@ -233,6 +233,7 @@ return [
     'outside_egypt' => 'Outside Egypt',
     'instapay' => 'InstaPay',
     'e_wallet_method' => 'Vodafone Cash / E-Wallet',
+    'telda' => 'Telda',
     'fawry_coming_soon' => 'Fawry — Coming Soon',
     'paypal' => 'PayPal',
     'binance_pay' => 'Binance Pay',

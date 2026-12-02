@@ -65,9 +65,16 @@ class InstructorProfileController extends Controller
             }
         }
 
+        if (array_key_exists('telda_username', $validated)) {
+            $cleanTelda = $this->nullableTrim($validated['telda_username']);
+            $instructor->telda_username = $cleanTelda !== null
+                ? (str_starts_with($cleanTelda, '@') ? $cleanTelda : '@'.$cleanTelda)
+                : null;
+        }
+
         // Toggle switches: only update if payment section toggles were submitted OR explicitly passed
         $togglesSubmitted = $request->boolean('payment_toggles_present');
-        foreach (['instapay_active', 'wallet_active', 'paypal_active', 'binance_active'] as $toggle) {
+        foreach (['instapay_active', 'wallet_active', 'telda_enabled', 'paypal_active', 'binance_active'] as $toggle) {
             if ($togglesSubmitted || $request->has($toggle)) {
                 $instructor->{$toggle} = $request->boolean($toggle);
             }
@@ -83,6 +90,7 @@ class InstructorProfileController extends Controller
         $qrUploads = [
             'instapay_qr' => ['col' => 'instapay_qr_path', 'dir' => 'instructors/instapay-qr'],
             'wallet_qr' => ['col' => 'wallet_qr_path', 'dir' => 'instructors/wallet-qr'],
+            'telda_qr' => ['col' => 'telda_qr_path', 'dir' => 'instructors/telda-qr'],
             'paypal_qr' => ['col' => 'paypal_qr_path', 'dir' => 'instructors/paypal-qr'],
             'binance_qr' => ['col' => 'binance_qr_path', 'dir' => 'instructors/binance-qr'],
         ];
@@ -157,6 +165,7 @@ class InstructorProfileController extends Controller
         $map = [
             'instapay' => ['col' => 'instapay_qr_path', 'label' => 'Personal default InstaPay QR code'],
             'wallet' => ['col' => 'wallet_qr_path', 'label' => 'E-Wallet QR code'],
+            'telda' => ['col' => 'telda_qr_path', 'label' => 'Telda QR code'],
             'paypal' => ['col' => 'paypal_qr_path', 'label' => 'PayPal QR code'],
             'binance' => ['col' => 'binance_qr_path', 'label' => 'Binance Pay QR code'],
         ];

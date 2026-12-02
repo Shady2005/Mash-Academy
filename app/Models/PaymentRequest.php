@@ -20,6 +20,8 @@ class PaymentRequest extends Model
 
     public const METHOD_E_WALLET = 'e_wallet';
 
+    public const METHOD_TELDA = 'telda';
+
     public const METHOD_PAYPAL = 'paypal';
 
     public const METHOD_BINANCE = 'binance';
@@ -30,6 +32,7 @@ class PaymentRequest extends Model
     public const ALLOWED_METHODS = [
         self::METHOD_INSTAPAY,
         self::METHOD_E_WALLET,
+        self::METHOD_TELDA,
         self::METHOD_PAYPAL,
         self::METHOD_BINANCE,
     ];
@@ -92,6 +95,7 @@ class PaymentRequest extends Model
 
         return match ($method) {
             self::METHOD_E_WALLET => $lang === 'ar' ? 'محفظة إلكترونية / فودافون كاش' : 'Vodafone Cash / E-Wallet',
+            self::METHOD_TELDA => $lang === 'ar' ? 'تيلدا (Telda)' : 'Telda',
             self::METHOD_PAYPAL => $lang === 'ar' ? 'باي بال (PayPal)' : 'PayPal',
             self::METHOD_BINANCE => $lang === 'ar' ? 'بينانس باي (Binance Pay)' : 'Binance Pay',
             default => $lang === 'ar' ? 'إنستا باي (InstaPay)' : 'InstaPay',
@@ -102,6 +106,7 @@ class PaymentRequest extends Model
     {
         return match ($this->payment_method ?: self::METHOD_INSTAPAY) {
             self::METHOD_E_WALLET => 'bg-danger',
+            self::METHOD_TELDA => 'bg-black-badge',
             self::METHOD_PAYPAL => 'bg-primary',
             self::METHOD_BINANCE => 'bg-warning text-dark',
             default => 'bg-navy-accent',

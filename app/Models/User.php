@@ -66,6 +66,7 @@ class User extends Authenticatable
             'must_change_password' => 'boolean',
             'instapay_active' => 'boolean',
             'wallet_active' => 'boolean',
+            'telda_enabled' => 'boolean',
             'paypal_active' => 'boolean',
             'binance_active' => 'boolean',
         ];
@@ -213,6 +214,21 @@ class User extends Authenticatable
         return $this->wallet_qr_path ? Storage::disk('public')->url($this->wallet_qr_path) : null;
     }
 
+    public function teldaQrUrl(): ?string
+    {
+        return $this->telda_qr_path ? Storage::disk('public')->url($this->telda_qr_path) : null;
+    }
+
+    public function formattedTeldaUsername(): ?string
+    {
+        $raw = trim((string) ($this->telda_username ?? ''));
+        if ($raw === '') {
+            return null;
+        }
+
+        return str_starts_with($raw, '@') ? $raw : '@'.$raw;
+    }
+
     public function paypalQrUrl(): ?string
     {
         return $this->paypal_qr_path ? Storage::disk('public')->url($this->paypal_qr_path) : null;
@@ -239,10 +255,11 @@ class User extends Authenticatable
         $instapayEnabled = $this->instapay_active === null ? true : (bool) $this->instapay_active;
         // Keep InstaPay available if course/package explicitly overrode QR OR if no other method is active
         $walletEnabled = (bool) $this->wallet_active;
+        $teldaEnabled = (bool) $this->telda_enabled;
         $paypalEnabled = (bool) $this->paypal_active;
         $binanceEnabled = (bool) $this->binance_active;
 
-        if (! $instapayEnabled && ! $walletEnabled && ! $paypalEnabled && ! $binanceEnabled) {
+        if (! $instapayEnabled && ! $walletEnabled && ! $teldaEnabled && ! $paypalEnabled && ! $binanceEnabled) {
             $instapayEnabled = true;
         }
 
@@ -270,6 +287,20 @@ class User extends Authenticatable
                 'note' => $lang === 'ar'
                     ? 'حوّل المبلغ المطلوب إلى رقم المحفظة الإلكترونية أو امسح رمز الـ QR ثم ارفع صورة الإيصال.'
                     : 'Transfer the exact final amount to the E-Wallet number or scan the QR code, then upload your screenshot.',
+                'source' => 'instructor',
+            ];
+        }
+        if ($teldaEnabled) {
+            $insideEgypt[] = [
+                'key' => PaymentRequest::METHOD_TELDA,
+                'label' => $lang === 'ar' ? 'تيلدا (Telda)' : 'Telda',
+                'icon' => 'bi-credit-card-2-front-fill',
+                'qr_url' => $this->teldaQrUrl(),
+                'account_label' => $lang === 'ar' ? 'اسم المستخدم على تيلدا (Telda Username)' : 'Telda Username',
+                'account_value' => $this->formattedTeldaUsername(),
+                'note' => $lang === 'ar'
+                    ? 'حوّل المبلغ عبر تطبيق تيلدا إلى اسم المستخدم الموضح أعلاه، ثم ارفع صورة إيصال التحويل بالأسفل.'
+                    : 'Transfer the amount via Telda to the username above, then upload the transfer screenshot below.',
                 'source' => 'instructor',
             ];
         }

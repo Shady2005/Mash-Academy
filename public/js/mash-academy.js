@@ -1285,6 +1285,9 @@
                 } else if (key === 'e_wallet') {
                     senderLabel.innerHTML = 'Sender E-Wallet Number <span class="text-danger">*</span>';
                     phoneInput.placeholder = '010 / 011 / 012 xxxx xxxx';
+                } else if (key === 'telda') {
+                    senderLabel.innerHTML = 'Sender Phone Number / Telda Username <span class="text-danger">*</span>';
+                    phoneInput.placeholder = '@yourhandle or 010 xxxx xxxx';
                 } else {
                     senderLabel.innerHTML = 'Sender Phone Number / InstaPay Number <span class="text-danger">*</span>';
                     phoneInput.placeholder = '+20 100 123 4567';

@@ -245,4 +245,87 @@ class RegionalPaymentMethodsTest extends TestCase
             ->assertSee('Binance Pay')
             ->assertSee('PayPal');
     }
+
+    public function test_telda_payment_method_configuration_checkout_display_and_submission_tracking(): void
+    {
+        Storage::fake('public');
+        Storage::fake('local');
+
+        // 1. Default state: Telda is disabled -> not shown on checkout
+        $this->assertFalse((bool) $this->sa1->telda_enabled);
+        $this->actingAs($this->student)
+            ->get(route('student.courses.subscribe', $this->course))
+            ->assertOk()
+            ->assertDontSee('data-payment-method-btn="telda"', false);
+
+        // 2. Instructor enables Telda & enters username without '@' -> auto-prefixed with '@'
+        $this->actingAs($this->sa1)
+            ->put(route('admin.instructor-profile.update'), [
+                'name' => $this->sa1->name,
+                'payment_toggles_present' => '1',
+                'instapay_active' => '1',
+                'telda_enabled' => '1',
+                'telda_username' => 'shady_mash',
+                'telda_qr' => $this->fakePng('telda-qr.png'),
+            ])
+            ->assertRedirect(route('admin.instructor-profile.edit'));
+
+        $this->sa1->refresh();
+        $this->assertTrue($this->sa1->telda_enabled);
+        $this->assertSame('@shady_mash', $this->sa1->telda_username);
+        $this->assertNotNull($this->sa1->telda_qr_path);
+
+        // 3. Checkout displays Telda inside Inside Egypt section with @username, Copy button & instructions
+        $this->actingAs($this->student)
+            ->get(route('student.courses.subscribe', $this->course))
+            ->assertOk()
+            ->assertSee('data-payment-method-btn="telda"', false)
+            ->assertSee('Telda')
+            ->assertSee('@shady_mash')
+            ->assertSee('Transfer the amount via Telda to the username above, then upload the transfer screenshot below.');
+
+        // 4. Student submits payment using Telda handle -> stored with payment_method = 'telda'
+        $this->actingAs($this->student)
+            ->post(route('student.courses.subscribe.store', $this->course), [
+                'payment_method' => PaymentRequest::METHOD_TELDA,
+                'phone' => '@student_telda',
+                'screenshot' => $this->fakePng('telda-proof.png'),
+            ])
+            ->assertRedirect(route('student.payments.index'));
+
+        $teldaReq = PaymentRequest::query()->latest('id')->firstOrFail();
+        $this->assertSame(PaymentRequest::METHOD_TELDA, $teldaReq->payment_method);
+        $this->assertSame('@student_telda', $teldaReq->phone);
+
+        // 5. Payments Inbox & Enrollments both display the Telda badge
+        $this->actingAs($this->sa1)
+            ->get(route('admin.payments.index'))
+            ->assertOk()
+            ->assertSee('Telda');
+
+        $enrollment = new Enrollment([
+            'duration_value' => 3,
+            'duration_unit' => 'months',
+            'starts_at' => now(),
+            'expires_at' => now()->addMonths(3),
+            'status' => Enrollment::STATUS_ACTIVE,
+        ]);
+        $enrollment->user_id = $this->student->id;
+        $enrollment->course_id = $this->course->id;
+        $enrollment->payment_request_id = $teldaReq->id;
+        $enrollment->created_by = $this->sa1->id;
+        $enrollment->save();
+
+        $this->actingAs($this->sa1)
+            ->get(route('admin.enrollments.index'))
+            ->assertOk()
+            ->assertSee('Telda');
+
+        // 6. Instructor can remove optional Telda QR
+        $this->actingAs($this->sa1)
+            ->delete(route('admin.instructor-profile.payment-qr.destroy', 'telda'))
+            ->assertRedirect(route('admin.instructor-profile.edit'));
+
+        $this->assertNull($this->sa1->fresh()->telda_qr_path);
+    }
 }
