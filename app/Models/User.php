@@ -64,6 +64,10 @@ class User extends Authenticatable
             'is_blocked' => 'boolean',
             'blocked_at' => 'datetime',
             'must_change_password' => 'boolean',
+            'instapay_active' => 'boolean',
+            'wallet_active' => 'boolean',
+            'paypal_active' => 'boolean',
+            'binance_active' => 'boolean',
         ];
     }
 
@@ -202,6 +206,132 @@ class User extends Authenticatable
         }
 
         return Storage::disk('public')->url($this->instapay_qr_path);
+    }
+
+    public function walletQrUrl(): ?string
+    {
+        return $this->wallet_qr_path ? Storage::disk('public')->url($this->wallet_qr_path) : null;
+    }
+
+    public function paypalQrUrl(): ?string
+    {
+        return $this->paypal_qr_path ? Storage::disk('public')->url($this->paypal_qr_path) : null;
+    }
+
+    public function binanceQrUrl(): ?string
+    {
+        return $this->binance_qr_path ? Storage::disk('public')->url($this->binance_qr_path) : null;
+    }
+
+    /**
+     * Build structured Inside Egypt & Outside Egypt payment methods for student checkout.
+     *
+     * @param  array{url: ?string, note: ?string, source: string}|null  $instapayOverride
+     * @return array<string, mixed>
+     */
+    public function resolveCheckoutPaymentMethods(?array $instapayOverride = null, string $itemTitle = '', ?string $locale = null): array
+    {
+        $lang = $locale ?? App::getLocale();
+        $instapayUrl = $instapayOverride['url'] ?? ($this->instapayQrUrl() ?: AcademySetting::instapayQrUrl());
+        $instapayNote = $instapayOverride['note'] ?? ($this->instapay_note ?: AcademySetting::getValue('instapay_account_note'));
+        $instapaySource = $instapayOverride['source'] ?? ($this->instapayQrUrl() ? 'instructor' : (AcademySetting::instapayQrUrl() ? 'global' : 'none'));
+
+        $instapayEnabled = $this->instapay_active === null ? true : (bool) $this->instapay_active;
+        // Keep InstaPay available if course/package explicitly overrode QR OR if no other method is active
+        $walletEnabled = (bool) $this->wallet_active;
+        $paypalEnabled = (bool) $this->paypal_active;
+        $binanceEnabled = (bool) $this->binance_active;
+
+        if (! $instapayEnabled && ! $walletEnabled && ! $paypalEnabled && ! $binanceEnabled) {
+            $instapayEnabled = true;
+        }
+
+        $insideEgypt = [];
+        if ($instapayEnabled) {
+            $insideEgypt[] = [
+                'key' => PaymentRequest::METHOD_INSTAPAY,
+                'label' => $lang === 'ar' ? 'إنستا باي (InstaPay)' : 'InstaPay',
+                'icon' => 'bi-qr-code-scan',
+                'qr_url' => $instapayUrl,
+                'account_label' => $lang === 'ar' ? 'عنوان / رابط إنستا باي' : 'InstaPay Handle / Link',
+                'account_value' => $this->instapay_handle_or_link,
+                'note' => $instapayNote,
+                'source' => $instapaySource,
+            ];
+        }
+        if ($walletEnabled) {
+            $insideEgypt[] = [
+                'key' => PaymentRequest::METHOD_E_WALLET,
+                'label' => $lang === 'ar' ? 'فودافون كاش / محفظة إلكترونية' : 'Vodafone Cash / E-Wallet',
+                'icon' => 'bi-phone-fill',
+                'qr_url' => $this->walletQrUrl(),
+                'account_label' => $lang === 'ar' ? 'رقم المحفظة الإلكترونية' : 'E-Wallet Number (Vodafone / Etisalat / Orange)',
+                'account_value' => $this->wallet_number,
+                'note' => $lang === 'ar'
+                    ? 'حوّل المبلغ المطلوب إلى رقم المحفظة الإلكترونية أو امسح رمز الـ QR ثم ارفع صورة الإيصال.'
+                    : 'Transfer the exact final amount to the E-Wallet number or scan the QR code, then upload your screenshot.',
+                'source' => 'instructor',
+            ];
+        }
+
+        $outsideEgypt = [];
+        if ($paypalEnabled) {
+            $outsideEgypt[] = [
+                'key' => PaymentRequest::METHOD_PAYPAL,
+                'label' => $lang === 'ar' ? 'باي بال (PayPal)' : 'PayPal',
+                'icon' => 'bi-paypal',
+                'qr_url' => $this->paypalQrUrl(),
+                'account_label' => $lang === 'ar' ? 'رابط أو بريد PayPal' : 'PayPal.me Link / Email',
+                'account_value' => $this->paypal_link_or_email,
+                'note' => $lang === 'ar'
+                    ? 'حوّل المبلغ عبر PayPal باستخدام الرابط أو الـ QR ثم ارفع لقطة شاشة لتأكيد التحويل.'
+                    : 'Send payment via PayPal using the QR code or link/email below, then upload your confirmation screenshot.',
+                'source' => 'instructor',
+            ];
+        }
+        if ($binanceEnabled) {
+            $outsideEgypt[] = [
+                'key' => PaymentRequest::METHOD_BINANCE,
+                'label' => $lang === 'ar' ? 'بينانس باي (Binance Pay)' : 'Binance Pay',
+                'icon' => 'bi-currency-bitcoin',
+                'qr_url' => $this->binanceQrUrl(),
+                'account_label' => $lang === 'ar' ? 'معرّف Binance Pay / عنوان USDT' : 'Binance Pay ID / USDT Address',
+                'account_value' => $this->binance_pay_id,
+                'note' => $lang === 'ar'
+                    ? 'حوّل عبر Binance Pay باستخدام رمز الـ QR أو المعرّف ثم ارفع صورة تأكيد التحويل.'
+                    : 'Send payment via Binance Pay using the QR code or Pay ID below, then upload your transfer confirmation screenshot.',
+                'source' => 'instructor',
+            ];
+        }
+
+        $contactPhone = $this->outside_egypt_contact_phone
+            ?: (AcademySetting::getValue('whatsapp_number') ?: AcademySetting::getValue('contact_phone'));
+
+        $defaultEn = $contactPhone
+            ? "If none of these methods are available for you, contact us on {$contactPhone} to receive the Bank Account Details (IBAN/SWIFT) for direct transfer."
+            : 'If none of these methods are available for you, contact our team via WhatsApp to receive the Bank Account Details (IBAN/SWIFT) for direct transfer.';
+
+        $defaultAr = $contactPhone
+            ? "لو مش متاح ليك الدفع عبر باي بال أو بينانس، تواصل معانا على رقم {$contactPhone} لاستلام بيانات الحساب البنكي للتحويل."
+            : 'لو مش متاح ليك الدفع عبر باي بال أو بينانس، تواصل معانا عبر واتساب لاستلام بيانات الحساب البنكي للتحويل.';
+
+        $bankNote = $lang === 'ar'
+            ? ($this->outside_egypt_bank_contact_ar ?: $defaultAr)
+            : ($this->outside_egypt_bank_contact_en ?: $defaultEn);
+
+        $allEnabled = array_merge($insideEgypt, $outsideEgypt);
+        $defaultMethod = $allEnabled[0]['key'] ?? PaymentRequest::METHOD_INSTAPAY;
+
+        return [
+            'inside_egypt' => $insideEgypt,
+            'outside_egypt' => $outsideEgypt,
+            'all_enabled' => $allEnabled,
+            'enabled_keys' => array_column($allEnabled, 'key'),
+            'default_method' => $defaultMethod,
+            'bank_contact_phone' => $contactPhone,
+            'bank_contact_note' => $bankNote,
+            'bank_whatsapp_url' => \App\Support\WhatsAppHelper::forBankDetails($contactPhone, $itemTitle, $lang),
+        ];
     }
 
     public function localizedInstructorTitle(?string $locale = null): string

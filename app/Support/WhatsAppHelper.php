@@ -99,4 +99,16 @@ class WhatsAppHelper
 
         return self::buildUrl($student->phone, $msg);
     }
+
+    public static function forBankDetails(?string $phone, string $itemTitle = '', string $locale = 'en'): ?string
+    {
+        $itemClauseEn = $itemTitle !== '' ? " for \"{$itemTitle}\"" : '';
+        $itemClauseAr = $itemTitle !== '' ? " للاشتراك في «{$itemTitle}»" : '';
+
+        $msg = $locale === 'ar'
+            ? "مرحباً أكاديمية ماش، أنا خارج مصر وأرغب في استلام بيانات الحساب البنكي (IBAN/SWIFT) للتحويل{$itemClauseAr}."
+            : "Hello Mash Academy, I am outside Egypt and would like to receive the Bank Account Details (IBAN/SWIFT) for direct transfer{$itemClauseEn}.";
+
+        return self::buildUrl($phone, $msg);
+    }
 }

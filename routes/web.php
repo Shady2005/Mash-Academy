@@ -251,6 +251,7 @@ Route::prefix('admin')
             Route::put('/instructor-profile', [InstructorProfileController::class, 'update'])->name('instructor-profile.update');
             Route::delete('/instructor-profile/avatar', [InstructorProfileController::class, 'destroyAvatar'])->name('instructor-profile.avatar.destroy');
             Route::delete('/instructor-profile/instapay-qr', [InstructorProfileController::class, 'destroyInstaPayQr'])->name('instructor-profile.instapay-qr.destroy');
+            Route::delete('/instructor-profile/payment-qr/{method}', [InstructorProfileController::class, 'destroyPaymentQr'])->name('instructor-profile.payment-qr.destroy');
 
             Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
             Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');

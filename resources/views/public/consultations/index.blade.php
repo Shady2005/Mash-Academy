@@ -96,6 +96,7 @@
                                         </div>
 
                                         @if ($isPaid)
+                                            <input type="hidden" name="payment_method" id="selected-payment-method-input" value="{{ old('payment_method', $paymentOptions['default_method'] ?? 'instapay') }}">
                                             <div class="col-12"><hr class="my-1"></div>
                                             <div class="col-12">
                                                 <label for="promo_code" class="form-label fw-semibold">{{ __('messages.promo_code') }} (Optional — Select Instructor above first)</label>
@@ -159,17 +160,11 @@
                     @if ($isPaid)
                         <div class="ma-card p-4 mb-4">
                             <span class="badge bg-navy-accent mb-2">Paid Session · {{ number_format($price, 0) }} {{ $currency }}</span>
-                            <h3 class="h6 fw-bold mb-2">InstaPay QR for Consultations</h3>
-                            <p class="small text-muted mb-3">
-                                {{ $instapayNote ?: 'Transfer the exact session fee via InstaPay and upload your screenshot on the left.' }}
-                            </p>
-                            <div class="border rounded-3 p-3 text-center bg-white">
-                                @if ($instapayQrUrl)
-                                    <img src="{{ $instapayQrUrl }}" alt="Consultation InstaPay QR" class="img-fluid" style="max-height: 220px;">
-                                @else
-                                    <div class="py-4 text-muted small">InstaPay QR not configured yet.</div>
-                                @endif
-                            </div>
+                            <h3 class="h6 fw-bold mb-3">{{ __('messages.payment_method') }}</h3>
+                            @include('partials.checkout-payment-methods', [
+                                'paymentOptions' => $paymentOptions,
+                                'selectedMethod' => old('payment_method', $paymentOptions['default_method'] ?? 'instapay'),
+                            ])
                         </div>
                     @endif
 

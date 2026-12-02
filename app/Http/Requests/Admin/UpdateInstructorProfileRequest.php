@@ -30,6 +30,21 @@ class UpdateInstructorProfileRequest extends FormRequest
             'avatar' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
             'instapay_qr' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
             'instapay_note' => ['nullable', 'string', 'max:255'],
+            'instapay_handle_or_link' => ['nullable', 'string', 'max:255'],
+            'instapay_active' => ['nullable', 'boolean'],
+            'wallet_qr' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'wallet_number' => ['nullable', 'string', 'max:60'],
+            'wallet_active' => ['nullable', 'boolean'],
+            'paypal_qr' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'paypal_link_or_email' => ['nullable', 'string', 'max:255'],
+            'paypal_active' => ['nullable', 'boolean'],
+            'binance_qr' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'binance_pay_id' => ['nullable', 'string', 'max:255'],
+            'binance_active' => ['nullable', 'boolean'],
+            'outside_egypt_contact_phone' => ['nullable', 'string', 'max:40'],
+            'outside_egypt_bank_contact_en' => ['nullable', 'string', 'max:1000'],
+            'outside_egypt_bank_contact_ar' => ['nullable', 'string', 'max:1000'],
+            'payment_toggles_present' => ['nullable', 'boolean'],
         ];
     }
 

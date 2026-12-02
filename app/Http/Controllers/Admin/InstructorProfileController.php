@@ -49,6 +49,30 @@ class InstructorProfileController extends Controller
         $instructor->github_url = $this->nullableTrim($validated['github_url'] ?? null);
         $instructor->instapay_note = $this->nullableTrim($validated['instapay_note'] ?? null);
 
+        // Regional Payment Fields (Inside Egypt & Outside Egypt)
+        $optionalTextFields = [
+            'instapay_handle_or_link',
+            'wallet_number',
+            'paypal_link_or_email',
+            'binance_pay_id',
+            'outside_egypt_contact_phone',
+            'outside_egypt_bank_contact_en',
+            'outside_egypt_bank_contact_ar',
+        ];
+        foreach ($optionalTextFields as $field) {
+            if (array_key_exists($field, $validated)) {
+                $instructor->{$field} = $this->nullableTrim($validated[$field]);
+            }
+        }
+
+        // Toggle switches: only update if payment section toggles were submitted OR explicitly passed
+        $togglesSubmitted = $request->boolean('payment_toggles_present');
+        foreach (['instapay_active', 'wallet_active', 'paypal_active', 'binance_active'] as $toggle) {
+            if ($togglesSubmitted || $request->has($toggle)) {
+                $instructor->{$toggle} = $request->boolean($toggle);
+            }
+        }
+
         if ($request->hasFile('avatar')) {
             if ($instructor->avatar_path && Storage::disk('public')->exists($instructor->avatar_path)) {
                 Storage::disk('public')->delete($instructor->avatar_path);
@@ -56,11 +80,20 @@ class InstructorProfileController extends Controller
             $instructor->avatar_path = $request->file('avatar')->store('instructors/avatars', 'public');
         }
 
-        if ($request->hasFile('instapay_qr')) {
-            if ($instructor->instapay_qr_path && Storage::disk('public')->exists($instructor->instapay_qr_path)) {
-                Storage::disk('public')->delete($instructor->instapay_qr_path);
+        $qrUploads = [
+            'instapay_qr' => ['col' => 'instapay_qr_path', 'dir' => 'instructors/instapay-qr'],
+            'wallet_qr' => ['col' => 'wallet_qr_path', 'dir' => 'instructors/wallet-qr'],
+            'paypal_qr' => ['col' => 'paypal_qr_path', 'dir' => 'instructors/paypal-qr'],
+            'binance_qr' => ['col' => 'binance_qr_path', 'dir' => 'instructors/binance-qr'],
+        ];
+        foreach ($qrUploads as $inputName => $cfg) {
+            if ($request->hasFile($inputName)) {
+                $col = $cfg['col'];
+                if ($instructor->{$col} && Storage::disk('public')->exists($instructor->{$col})) {
+                    Storage::disk('public')->delete($instructor->{$col});
+                }
+                $instructor->{$col} = $request->file($inputName)->store($cfg['dir'], 'public');
             }
-            $instructor->instapay_qr_path = $request->file('instapay_qr')->store('instructors/instapay-qr', 'public');
         }
 
         $instructor->save();
@@ -72,6 +105,12 @@ class InstructorProfileController extends Controller
                 'has_avatar' => (bool) $instructor->avatar_path,
                 'has_portfolio' => (bool) $instructor->portfolio_url,
                 'has_personal_instapay_qr' => (bool) $instructor->instapay_qr_path,
+                'active_methods' => [
+                    'instapay' => (bool) $instructor->instapay_active,
+                    'wallet' => (bool) $instructor->wallet_active,
+                    'paypal' => (bool) $instructor->paypal_active,
+                    'binance' => (bool) $instructor->binance_active,
+                ],
             ],
             actor: $instructor,
             ip: $request->ip()
@@ -79,7 +118,7 @@ class InstructorProfileController extends Controller
 
         return redirect()
             ->route('admin.instructor-profile.edit')
-            ->with('status', 'Instructor profile and personal InstaPay QR settings updated successfully.');
+            ->with('status', 'Instructor profile and payment settings (Inside & Outside Egypt) updated successfully.');
     }
 
     public function destroyAvatar(Request $request): RedirectResponse
@@ -108,18 +147,33 @@ class InstructorProfileController extends Controller
 
     public function destroyInstaPayQr(Request $request): RedirectResponse
     {
+        return $this->destroyPaymentQr($request, 'instapay');
+    }
+
+    public function destroyPaymentQr(Request $request, string $method): RedirectResponse
+    {
         Gate::authorize('manage-instructor-profile');
 
+        $map = [
+            'instapay' => ['col' => 'instapay_qr_path', 'label' => 'Personal default InstaPay QR code'],
+            'wallet' => ['col' => 'wallet_qr_path', 'label' => 'E-Wallet QR code'],
+            'paypal' => ['col' => 'paypal_qr_path', 'label' => 'PayPal QR code'],
+            'binance' => ['col' => 'binance_qr_path', 'label' => 'Binance Pay QR code'],
+        ];
+
+        abort_unless(isset($map[$method]), 404);
+
+        $col = $map[$method]['col'];
         $instructor = $request->user();
-        if ($instructor->instapay_qr_path && Storage::disk('public')->exists($instructor->instapay_qr_path)) {
-            Storage::disk('public')->delete($instructor->instapay_qr_path);
+        if ($instructor->{$col} && Storage::disk('public')->exists($instructor->{$col})) {
+            Storage::disk('public')->delete($instructor->{$col});
         }
 
-        $instructor->instapay_qr_path = null;
+        $instructor->{$col} = null;
         $instructor->save();
 
         ActivityLogger::log(
-            action: 'instructor_profile.instapay_qr_deleted',
+            action: "instructor_profile.{$method}_qr_deleted",
             subject: $instructor,
             actor: $instructor,
             ip: $request->ip()
@@ -127,7 +181,7 @@ class InstructorProfileController extends Controller
 
         return redirect()
             ->route('admin.instructor-profile.edit')
-            ->with('status', 'Personal default InstaPay QR code removed. Courses without a dedicated QR will fall back to the academy default QR.');
+            ->with('status', $map[$method]['label'].' removed.');
     }
 
     private function nullableTrim(?string $value): ?string

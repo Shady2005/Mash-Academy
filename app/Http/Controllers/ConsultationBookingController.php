@@ -54,6 +54,18 @@ class ConsultationBookingController extends Controller
                 ->get()
             : collect();
 
+        $primaryInstructor = $instructors->first() ?? new User();
+        $consultationInstaPayOverride = [
+            'url' => AcademySetting::consultationInstaPayQrUrl(),
+            'note' => $settings['consultation_instapay_note'] ?? ($settings['instapay_account_note'] ?? null),
+            'source' => ! empty($settings['consultation_instapay_qr_path']) ? 'consultation' : 'global',
+        ];
+        $paymentOptions = $primaryInstructor->resolveCheckoutPaymentMethods(
+            instapayOverride: $consultationInstaPayOverride,
+            itemTitle: '1-on-1 Consultation',
+            locale: app()->getLocale()
+        );
+
         return view('public.consultations.index', [
             'pricingMode' => $pricingMode,
             'price' => $price,
@@ -64,6 +76,7 @@ class ConsultationBookingController extends Controller
             'instapayNote' => $settings['consultation_instapay_note'] ?? ($settings['instapay_account_note'] ?? null),
             'instructors' => $instructors,
             'myConsultations' => $myConsultations,
+            'paymentOptions' => $paymentOptions,
         ]);
     }
 
@@ -138,7 +151,10 @@ class ConsultationBookingController extends Controller
         ];
 
         if ($isPaid) {
-            $rules['phone'] = ['required', 'string', 'min:8', 'max:30'];
+            $method = (string) $request->input('payment_method', PaymentRequest::METHOD_INSTAPAY);
+            $isInternational = in_array($method, [PaymentRequest::METHOD_PAYPAL, PaymentRequest::METHOD_BINANCE], true);
+            $rules['payment_method'] = ['nullable', 'string', \Illuminate\Validation\Rule::in(PaymentRequest::ALLOWED_METHODS)];
+            $rules['phone'] = $isInternational ? ['required', 'string', 'min:4', 'max:120'] : ['required', 'string', 'min:8', 'max:30'];
             $rules['screenshot'] = ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
             $rules['promo_code'] = ['nullable', 'string', 'max:64'];
         }
@@ -222,6 +238,7 @@ class ConsultationBookingController extends Controller
                 $payment->discount_amount = $discountAmount;
                 $payment->final_price = $finalPrice;
                 $payment->currency = $currency;
+                $payment->payment_method = (string) ($validated['payment_method'] ?? PaymentRequest::METHOD_INSTAPAY);
                 $payment->name = $user->name;
                 $payment->email = $user->email;
                 $payment->phone = trim((string) $validated['phone']);

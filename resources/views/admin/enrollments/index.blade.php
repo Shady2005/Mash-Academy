@@ -165,6 +165,11 @@
                                         <td>
                                             <div class="fw-semibold">{{ $enrollment->course?->title ?? 'Deleted Course' }}</div>
                                             <div class="text-muted">{{ $enrollment->duration_value }} {{ $enrollment->duration_unit }}</div>
+                                            @if ($enrollment->paymentRequest)
+                                                <span class="badge {{ $enrollment->paymentRequest->paymentMethodBadgeClass() }} mt-1" style="font-size: 0.68rem;">
+                                                    {{ $enrollment->paymentRequest->paymentMethodLabel($currentLocale ?? app()->getLocale()) }}
+                                                </span>
+                                            @endif
                                         </td>
                                         <td class="text-nowrap">
                                             <div>Starts: {{ $enrollment->starts_at->format('M d, Y') }}</div>

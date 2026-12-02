@@ -227,4 +227,18 @@ return [
     'quiz_timer_enabled' => 'Timed Quiz',
     'auto_submitted' => 'Auto-Submitted',
     'promo_wrong_instructor' => "This promo code is not valid for this instructor's course.",
+
+    // Regional Payment Methods (Inside Egypt & Outside Egypt)
+    'inside_egypt' => 'Inside Egypt',
+    'outside_egypt' => 'Outside Egypt',
+    'instapay' => 'InstaPay',
+    'e_wallet_method' => 'Vodafone Cash / E-Wallet',
+    'fawry_coming_soon' => 'Fawry — Coming Soon',
+    'paypal' => 'PayPal',
+    'binance_pay' => 'Binance Pay',
+    'coming_soon' => 'Coming Soon',
+    'payment_method' => 'Payment Method',
+    'copy' => 'Copy',
+    'copied' => 'Copied!',
+    'request_bank_details_whatsapp' => 'Request Bank Details via WhatsApp',
 ];

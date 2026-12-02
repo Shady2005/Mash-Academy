@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Student;
 
+use App\Models\PaymentRequest;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SubmitPaymentRequest extends FormRequest
 {
@@ -12,15 +14,21 @@ class SubmitPaymentRequest extends FormRequest
     }
 
     /**
-     * Strictly validate phone, transfer screenshot, and optional promo code.
+     * Strictly validate payment method, sender phone/account ID, transfer screenshot, and optional promo code.
      * Name and email are NEVER accepted from the client; they are always taken from the authenticated student.
      *
      * @return array<string, mixed>
      */
     public function rules(): array
     {
+        $method = (string) $this->input('payment_method', PaymentRequest::METHOD_INSTAPAY);
+        $isInternational = in_array($method, [PaymentRequest::METHOD_PAYPAL, PaymentRequest::METHOD_BINANCE], true);
+
         return [
-            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,25}$/'],
+            'payment_method' => ['nullable', 'string', Rule::in(PaymentRequest::ALLOWED_METHODS)],
+            'phone' => $isInternational
+                ? ['required', 'string', 'min:4', 'max:120']
+                : ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{7,25}$/'],
             'promo_code' => ['nullable', 'string', 'max:64'],
             'screenshot' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];

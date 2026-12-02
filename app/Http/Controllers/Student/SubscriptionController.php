@@ -44,6 +44,12 @@ class SubscriptionController extends Controller
 
         $course->load('creator');
         $resolvedInstaPay = $course->resolveInstaPayDetails();
+        $instructor = $course->creator ?? new \App\Models\User();
+        $paymentOptions = $instructor->resolveCheckoutPaymentMethods(
+            instapayOverride: $resolvedInstaPay,
+            itemTitle: $course->localizedTitle(),
+            locale: app()->getLocale()
+        );
 
         return view('student.subscribe.create', [
             'course' => $course,
@@ -54,6 +60,7 @@ class SubscriptionController extends Controller
             'instapayNote' => $resolvedInstaPay['note'],
             'instapaySource' => $resolvedInstaPay['source'],
             'instapayOwnerName' => $course->creator?->name,
+            'paymentOptions' => $paymentOptions,
         ]);
     }
 
@@ -160,6 +167,7 @@ class SubscriptionController extends Controller
             $payment->discount_amount = $discountAmount;
             $payment->final_price = $finalPrice;
             $payment->currency = $course->currency ?: 'EGP';
+            $payment->payment_method = (string) ($validated['payment_method'] ?? PaymentRequest::METHOD_INSTAPAY);
             // Strictly enforce authenticated student identity (cannot be tampered with via request)
             $payment->name = $student->name;
             $payment->email = $student->email;
@@ -173,6 +181,7 @@ class SubscriptionController extends Controller
                 subject: $payment,
                 meta: [
                     'course_id' => $course->id,
+                    'payment_method' => $payment->payment_method,
                     'original_price' => $originalPrice,
                     'discount_amount' => $discountAmount,
                     'final_price' => $finalPrice,

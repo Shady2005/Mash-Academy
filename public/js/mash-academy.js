@@ -1220,4 +1220,87 @@
             }, 1000);
         }
     }
+
+    // 15. One-Click Copy Buttons (Payment Numbers, PayPal Links, Binance IDs)
+    document.querySelectorAll('[data-copy-text], [data-copy-target]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            let text = btn.getAttribute('data-copy-text') || '';
+            const targetSel = btn.getAttribute('data-copy-target');
+            if (!text && targetSel) {
+                const targetEl = document.querySelector(targetSel);
+                text = targetEl?.value || targetEl?.textContent || '';
+            }
+            text = text.trim();
+            if (!text) return;
+
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                const tmp = document.createElement('textarea');
+                tmp.value = text;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand('copy');
+                tmp.remove();
+            }
+
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check2 me-1"></i>Copied!';
+            setTimeout(() => { btn.innerHTML = orig; }, 1600);
+        });
+    });
+
+    // 16. Regional Checkout Payment Method Selector (Inside Egypt vs Outside Egypt)
+    const paymentSelector = document.querySelector('[data-payment-selector]');
+    if (paymentSelector) {
+        const methodBtns = paymentSelector.querySelectorAll('[data-payment-method-btn]');
+        const methodPanels = paymentSelector.querySelectorAll('[data-payment-method-panel]');
+        const hiddenInput = document.getElementById('selected-payment-method-input');
+        const senderLabel = document.getElementById('checkout-sender-label');
+        const phoneInput = document.getElementById('phone');
+
+        const selectMethod = (key) => {
+            methodBtns.forEach((b) => {
+                const active = b.getAttribute('data-payment-method-btn') === key;
+                b.classList.toggle('btn-ma-primary', active);
+                b.classList.toggle('btn-ma-outline', !active);
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+
+            methodPanels.forEach((p) => {
+                p.classList.toggle('d-none', p.getAttribute('data-payment-method-panel') !== key);
+            });
+
+            if (hiddenInput) {
+                hiddenInput.value = key;
+            }
+
+            if (phoneInput && senderLabel) {
+                if (key === 'paypal') {
+                    senderLabel.innerHTML = 'Sender PayPal Email / Phone <span class="text-danger">*</span>';
+                    phoneInput.placeholder = 'your-email@paypal.com or +20...';
+                } else if (key === 'binance') {
+                    senderLabel.innerHTML = 'Sender Binance Pay ID / Email <span class="text-danger">*</span>';
+                    phoneInput.placeholder = 'Binance Pay ID or email';
+                } else if (key === 'e_wallet') {
+                    senderLabel.innerHTML = 'Sender E-Wallet Number <span class="text-danger">*</span>';
+                    phoneInput.placeholder = '010 / 011 / 012 xxxx xxxx';
+                } else {
+                    senderLabel.innerHTML = 'Sender Phone Number / InstaPay Number <span class="text-danger">*</span>';
+                    phoneInput.placeholder = '+20 100 123 4567';
+                }
+            }
+        };
+
+        methodBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-payment-method-btn');
+                if (key) selectMethod(key);
+            });
+        });
+
+        if (hiddenInput?.value) {
+            selectMethod(hiddenInput.value);
+        }
+    }
 })();

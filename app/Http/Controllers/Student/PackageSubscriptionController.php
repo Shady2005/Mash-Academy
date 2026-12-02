@@ -42,6 +42,12 @@ class PackageSubscriptionController extends Controller
 
         $activeEnrollments = $this->courseAccess->activeEnrollmentsMapFor($student);
         $resolvedInstaPay = $package->resolveInstaPayDetails();
+        $instructor = $package->creator ?? new \App\Models\User();
+        $paymentOptions = $instructor->resolveCheckoutPaymentMethods(
+            instapayOverride: $resolvedInstaPay,
+            itemTitle: $package->localizedTitle(),
+            locale: app()->getLocale()
+        );
 
         return view('student.packages.subscribe', [
             'package' => $package,
@@ -52,6 +58,7 @@ class PackageSubscriptionController extends Controller
             'instapayNote' => $resolvedInstaPay['note'],
             'instapaySource' => $resolvedInstaPay['source'],
             'instapayOwnerName' => $package->creator?->name,
+            'paymentOptions' => $paymentOptions,
         ]);
     }
 
@@ -159,6 +166,7 @@ class PackageSubscriptionController extends Controller
             $payment->discount_amount = $discountAmount;
             $payment->final_price = $finalPrice;
             $payment->currency = $package->currency ?: 'EGP';
+            $payment->payment_method = (string) ($validated['payment_method'] ?? PaymentRequest::METHOD_INSTAPAY);
             $payment->name = $student->name;
             $payment->email = $student->email;
             $payment->phone = trim((string) $validated['phone']);

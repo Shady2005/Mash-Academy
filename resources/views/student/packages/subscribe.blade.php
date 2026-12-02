@@ -28,35 +28,19 @@
     @endif
 
     <div class="row g-4">
-        {{-- Step 1: InstaPay QR Code, Included Courses & Dynamic Price Breakdown --}}
+        {{-- Step 1: Payment Methods (Inside & Outside Egypt), Included Courses & Dynamic Price Breakdown --}}
         <div class="col-lg-5">
             <div class="ma-card p-4 h-100">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                    <span class="badge bg-navy-accent">Step 1 · Package InstaPay Transfer</span>
-                    @if (($instapaySource ?? 'none') === 'package')
-                        <span class="badge bg-navy">{{ __('messages.package_instapay_qr') }}</span>
-                    @elseif (($instapaySource ?? 'none') === 'instructor')
-                        <span class="badge bg-navy">{{ __('messages.instructor_instapay_qr') }}</span>
-                    @elseif (($instapaySource ?? 'none') === 'global')
-                        <span class="badge bg-secondary">{{ __('messages.global_instapay_qr') }}</span>
-                    @endif
+                    <span class="badge bg-navy-accent">Step 1 · {{ __('messages.payment_method') }}</span>
                 </div>
 
-                <h1 class="h5 fw-bold mb-1">{{ $packageTitle }}</h1>
-                <p class="small text-muted mb-3">
-                    {{ $instapayNote ?: 'Scan the InstaPay QR code below, transfer the exact final bundle amount, and upload your transfer screenshot on the right.' }}
-                </p>
+                <h1 class="h5 fw-bold mb-3">{{ $packageTitle }}</h1>
 
-                <div class="border rounded-4 p-4 text-center mb-3" style="background-color: var(--ma-surface-subtle);">
-                    @if ($instapayQrUrl)
-                        <img src="{{ $instapayQrUrl }}" alt="Mash Academy Package InstaPay QR" class="img-fluid rounded shadow-sm" style="max-height: 240px; object-fit: contain;">
-                    @else
-                        <div class="py-4 text-muted small">
-                            <i class="bi bi-qr-code fs-1 d-block mb-2" aria-hidden="true"></i>
-                            InstaPay QR code has not been uploaded yet.
-                        </div>
-                    @endif
-                </div>
+                @include('partials.checkout-payment-methods', [
+                    'paymentOptions' => $paymentOptions,
+                    'selectedMethod' => old('payment_method', $paymentOptions['default_method'] ?? 'instapay'),
+                ])
 
                 {{-- Included Courses --}}
                 <div class="mb-3">
@@ -111,6 +95,7 @@
                     data-promo-check-url="{{ route('student.packages.promo-check', $package) }}"
                 >
                     @csrf
+                    <input type="hidden" name="payment_method" id="selected-payment-method-input" value="{{ old('payment_method', $paymentOptions['default_method'] ?? 'instapay') }}">
 
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -124,9 +109,9 @@
                         </div>
 
                         <div class="col-12 ma-field">
-                            <label for="phone" class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                            <label for="phone" class="form-label fw-semibold" id="checkout-sender-label">Sender Phone Number / Account ID <span class="text-danger">*</span></label>
                             <input
-                                type="tel"
+                                type="text"
                                 id="phone"
                                 name="phone"
                                 value="{{ old('phone', $student->phone) }}"

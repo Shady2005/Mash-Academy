@@ -227,4 +227,18 @@ return [
     'quiz_timer_enabled' => 'اختبار محدد بوقت',
     'auto_submitted' => 'تسليم تلقائي',
     'promo_wrong_instructor' => 'كود الخصم هذا غير صالح لدورات هذا المحاضر.',
+
+    // Regional Payment Methods (Inside Egypt & Outside Egypt)
+    'inside_egypt' => 'داخل مصر',
+    'outside_egypt' => 'لو أنت خارج مصر',
+    'instapay' => 'إنستا باي (InstaPay)',
+    'e_wallet_method' => 'محفظة إلكترونية / فودافون كاش',
+    'fawry_coming_soon' => 'فوري — قريباً',
+    'paypal' => 'باي بال (PayPal)',
+    'binance_pay' => 'بينانس باي (Binance Pay)',
+    'coming_soon' => 'قريباً',
+    'payment_method' => 'طريقة الدفع',
+    'copy' => 'نسخ',
+    'copied' => 'تم النسخ!',
+    'request_bank_details_whatsapp' => 'اطلب بيانات الحساب البنكي عبر واتساب',
 ];

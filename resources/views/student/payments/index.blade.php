@@ -50,8 +50,13 @@
                                 </td>
                                 <td class="text-nowrap">
                                     <div class="fw-bold text-navy">{{ number_format((float) $payment->final_price, 2) }} {{ $payment->currency }}</div>
+                                    <div class="mt-1">
+                                        <span class="badge {{ $payment->paymentMethodBadgeClass() }}" style="font-size: 0.68rem;">
+                                            {{ $payment->paymentMethodLabel($currentLocale ?? app()->getLocale()) }}
+                                        </span>
+                                    </div>
                                     @if ($payment->promo_code_snapshot)
-                                        <div class="text-muted">
+                                        <div class="text-muted mt-1">
                                             <span class="text-decoration-line-through">{{ number_format((float) $payment->original_price, 0) }}</span>
                                             <span class="badge bg-black-badge ms-1">{{ $payment->promo_code_snapshot }}</span>
                                         </div>

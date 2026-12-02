@@ -621,6 +621,11 @@ Three additional platform features were integrated via additive migrations (`202
    - All 3 teaching roles (`super_admin_1`, `super_admin_2`, `teacher`) access `/admin/promo-codes`: `teacher` views and manages strictly their own promo codes; Super Admins view all promo codes with Creator/Instructor badges and create codes bound to their own `user_id`.
    - Checkout validation (`PromoCodeService`) automatically enforces strict instructor isolation across Single Courses (`course.created_by === promo.created_by`), Packages (`package.created_by === promo.created_by` AND all included courses belong to that instructor), and Paid Consultations (`consultation.instructor_id === promo.created_by`), returning the localized EN/AR error *"This promo code is not valid for this instructor's course."* on mismatch.
 
+5. **Regional Payment Methods & Checkout System (Inside Egypt vs. Outside Egypt):**
+   - Additive migration (`2026_12_02_000001_add_regional_payment_methods_columns`) adds per-instructor regional payment fields on `users` and `payment_method` (`instapay` | `e_wallet` | `paypal` | `binance`) on `payment_requests`.
+   - **Instructor Profile & Payment Settings (`/admin/instructor-profile`):** Organized into **Section A: Inside Egypt (داخل مصر)** (InstaPay QR/handle/active, E-Wallets / Vodafone Cash QR/number/copy/active, plus disabled **Fawry / فوري — Coming Soon / قريباً** badge) and **Section B: Outside Egypt (لو أنت خارج مصر)** (PayPal QR/link-or-email/active, Binance Pay QR/ID/active, plus editable bilingual Bank Transfer contact note EN/AR & direct WhatsApp number).
+   - **Student Checkout (Courses, Packages & Paid Consultations):** Shared `partials/checkout-payment-methods` renders selectable tabs under **1. Inside Egypt** and **2. Outside Egypt**, disables Fawry as Coming Soon, displays copyable IDs/links & QR codes, shows the highlighted IBAN/SWIFT bank contact note with a 1-click `wa.me` WhatsApp button, logs `payment_method` on `payment_requests`, and surfaces Payment Method badges across **Payments Inbox**, **Enrollments**, and **My Payments**.
+
 ---
 
 ## Future Phase (ON HOLD — DO NOT IMPLEMENT UNLESS EXPLICITLY INSTRUCTED): Student Wallet & Prepaid Top-Up Codes System

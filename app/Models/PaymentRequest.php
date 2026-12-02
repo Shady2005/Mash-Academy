@@ -16,6 +16,24 @@ class PaymentRequest extends Model
 
     public const STATUS_REJECTED = 'rejected';
 
+    public const METHOD_INSTAPAY = 'instapay';
+
+    public const METHOD_E_WALLET = 'e_wallet';
+
+    public const METHOD_PAYPAL = 'paypal';
+
+    public const METHOD_BINANCE = 'binance';
+
+    /**
+     * @var list<string>
+     */
+    public const ALLOWED_METHODS = [
+        self::METHOD_INSTAPAY,
+        self::METHOD_E_WALLET,
+        self::METHOD_PAYPAL,
+        self::METHOD_BINANCE,
+    ];
+
     /**
      * Explicitly exclude `user_id`, `status`, `reviewed_by`, `reviewed_at` from mass assignment.
      *
@@ -31,6 +49,7 @@ class PaymentRequest extends Model
         'discount_amount',
         'final_price',
         'currency',
+        'payment_method',
         'name',
         'email',
         'phone',
@@ -64,6 +83,29 @@ class PaymentRequest extends Model
     public function isRejected(): bool
     {
         return $this->status === self::STATUS_REJECTED;
+    }
+
+    public function paymentMethodLabel(?string $locale = null): string
+    {
+        $lang = $locale ?? app()->getLocale();
+        $method = $this->payment_method ?: self::METHOD_INSTAPAY;
+
+        return match ($method) {
+            self::METHOD_E_WALLET => $lang === 'ar' ? 'محفظة إلكترونية / فودافون كاش' : 'Vodafone Cash / E-Wallet',
+            self::METHOD_PAYPAL => $lang === 'ar' ? 'باي بال (PayPal)' : 'PayPal',
+            self::METHOD_BINANCE => $lang === 'ar' ? 'بينانس باي (Binance Pay)' : 'Binance Pay',
+            default => $lang === 'ar' ? 'إنستا باي (InstaPay)' : 'InstaPay',
+        };
+    }
+
+    public function paymentMethodBadgeClass(): string
+    {
+        return match ($this->payment_method ?: self::METHOD_INSTAPAY) {
+            self::METHOD_E_WALLET => 'bg-danger',
+            self::METHOD_PAYPAL => 'bg-primary',
+            self::METHOD_BINANCE => 'bg-warning text-dark',
+            default => 'bg-navy-accent',
+        };
     }
 
     public function hasScreenshot(): bool
