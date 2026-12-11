@@ -497,3 +497,179 @@ body {
     border: 0 !important;
     white-space: nowrap !important;
 }
+
+
+/* ============================================================================
+ * FREELANCE SERVICES HUB — CRIMSON RED (#DC2626 / #B91C1C) + BLACK + WHITE
+ * ============================================================================ */
+.ma-services-theme,
+[data-bs-theme="light"] .ma-services-theme {
+    --sv-crimson: #dc2626;
+    --sv-crimson-dark: #b91c1c;
+    --sv-crimson-soft: rgba(220, 38, 38, 0.08);
+    --sv-black: #0f0f0f;
+}
+
+[data-bs-theme="dark"] .ma-services-theme {
+    --sv-crimson: #dc2626;
+    --sv-crimson-dark: #ef4444;
+    --sv-crimson-soft: rgba(220, 38, 38, 0.16);
+    --sv-black: #0a0a0a;
+}
+
+/* Override primary accents inside Services Portal & Admin Services views */
+.ma-services-theme .btn-ma-primary,
+.btn-sv-primary {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.ma-services-theme .btn-ma-primary:hover,
+.ma-services-theme .btn-ma-primary:focus,
+.btn-sv-primary:hover,
+.btn-sv-primary:focus {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+}
+
+.btn-sv-outline {
+    background-color: transparent;
+    border: 1.5px solid #dc2626;
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.btn-sv-outline:hover,
+.btn-sv-outline:focus {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.bg-crimson,
+.ma-services-theme .bg-navy-accent {
+    background-color: #dc2626 !important;
+    color: #ffffff !important;
+}
+
+.text-crimson,
+.ma-services-theme .text-navy {
+    color: #dc2626 !important;
+}
+
+[data-bs-theme="dark"] .text-crimson,
+[data-bs-theme="dark"] .ma-services-theme .text-navy {
+    color: #f87171 !important;
+}
+
+.sv-brand-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 0.625rem;
+    background: linear-gradient(135deg, #0f0f0f 0%, #dc2626 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+}
+
+.sv-hero {
+    background: radial-gradient(circle at top right, rgba(220, 38, 38, 0.35), transparent 55%),
+                linear-gradient(135deg, #0f0f0f 0%, #1c0c0c 55%, #7f1d1d 100%);
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+}
+
+.ma-services-theme .ma-navbar .nav-link:hover,
+.ma-services-theme .ma-navbar .nav-link.active {
+    color: #dc2626 !important;
+}
+
+[data-bs-theme="dark"] .ma-services-theme .ma-navbar .nav-link:hover,
+[data-bs-theme="dark"] .ma-services-theme .ma-navbar .nav-link.active {
+    color: #f87171 !important;
+}
+
+/* Dual-Pill Mode Switcher (🎓 Academic vs. 💼 Services) */
+.ma-mode-switcher {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background-color: var(--ma-surface-subtle);
+    border: 1px solid var(--ma-border);
+    gap: 2px;
+}
+
+.ma-mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--ma-muted);
+    transition: all 0.16s ease;
+    white-space: nowrap;
+}
+
+.ma-mode-pill:hover {
+    color: var(--ma-text);
+}
+
+.ma-mode-pill.is-academic-active {
+    background-color: #1e3a8a;
+    color: #ffffff !important;
+}
+
+.ma-mode-pill.is-services-active {
+    background-color: #dc2626;
+    color: #ffffff !important;
+}
+
+/* 4-Step Order Progress Pipeline */
+.sv-pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+@media (max-width: 575.98px) {
+    .sv-pipeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.sv-step {
+    border: 1px solid var(--ma-border);
+    border-radius: 0.6rem;
+    padding: 0.65rem 0.75rem;
+    background-color: var(--ma-surface-subtle);
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--ma-muted);
+}
+
+.sv-step.is-done {
+    border-color: #15803d;
+    background-color: rgba(21, 128, 61, 0.08);
+    color: var(--ma-text);
+    font-weight: 600;
+}
+
+.sv-step.is-current {
+    border-color: #dc2626;
+    background-color: rgba(220, 38, 38, 0.1);
+    color: var(--ma-text);
+    font-weight: 700;
+}

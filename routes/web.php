@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\PaymentRequestController;
 use App\Http\Controllers\Admin\PolicySettingsController;
 use App\Http\Controllers\Admin\PromoCodeController;
 use App\Http\Controllers\Admin\QuizController;
+use App\Http\Controllers\Admin\ServiceManagementController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\SupportChatController as AdminSupportChatController;
 use App\Http\Controllers\Admin\SupportStudentController;
@@ -38,6 +39,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PackageCatalogController;
 use App\Http\Controllers\PolicyController;
 use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\ServicesPortalController;
 use App\Http\Controllers\SupportChatWidgetController;
 use App\Http\Controllers\Student\AssignmentSubmissionController;
 use App\Http\Controllers\Student\CertificateController as StudentCertificateController;
@@ -81,6 +83,13 @@ Route::get('/verify-certificate', [CertificateVerificationController::class, 'in
 
 // 1-on-1 Consultations ("استشارة") — Respects enable_consultations toggle
 Route::get('/consultations', [ConsultationBookingController::class, 'index'])->name('consultations.index');
+
+// Freelance Services Hub — Public Catalog & Details (Crimson Red Identity)
+Route::get('/services', [ServicesPortalController::class, 'index'])->name('services.index');
+Route::get('/services/{service}', [ServicesPortalController::class, 'show'])->name('services.show');
+Route::post('/services/{service}/promo-check', [ServicesPortalController::class, 'checkPromo'])
+    ->middleware('throttle:20,1')
+    ->name('services.promo-check');
 
 // Customer Support Live Chat Widget (Public Guests + Logged-in Students)
 Route::prefix('support-chat')->name('support-chat.')->group(function (): void {
@@ -132,6 +141,11 @@ Route::middleware(['auth', 'active'])->group(function (): void {
         ->middleware('throttle:20,1')
         ->name('consultations.promo-check');
     Route::post('/consultations', [ConsultationBookingController::class, 'store'])->name('consultations.store');
+
+    // Freelance Services Hub — Authenticated Client Ordering & My Service Orders Tracker
+    Route::post('/services/{service}/order', [ServicesPortalController::class, 'storeOrder'])->name('services.order.store');
+    Route::get('/my-service-orders', [ServicesPortalController::class, 'myOrders'])->name('services.orders.index');
+    Route::get('/my-service-orders/{serviceOrder}/screenshot', [ServicesPortalController::class, 'orderScreenshot'])->name('services.orders.screenshot');
 });
 
 /*
@@ -227,6 +241,24 @@ Route::prefix('admin')
 
         // Marketing & Social Media Analytics (View for all 4 staff roles; write endpoints restricted to Super Admins below)
         Route::get('/marketing', [MarketingController::class, 'index'])->name('marketing.index');
+
+        // Freelance Services Hub Management (All 4 staff roles manage own services/orders; Super Admins manage all + branding)
+        Route::prefix('services')->name('services.')->group(function (): void {
+            Route::get('/', [ServiceManagementController::class, 'index'])->name('index');
+            Route::get('/create', [ServiceManagementController::class, 'create'])->name('create');
+            Route::post('/', [ServiceManagementController::class, 'store'])->name('store');
+            Route::get('/orders', [ServiceManagementController::class, 'ordersIndex'])->name('orders.index');
+            Route::get('/orders/{serviceOrder}/screenshot', [ServiceManagementController::class, 'orderScreenshot'])->name('orders.screenshot');
+            Route::post('/orders/{serviceOrder}/approve', [ServiceManagementController::class, 'approveOrder'])->name('orders.approve');
+            Route::post('/orders/{serviceOrder}/reject', [ServiceManagementController::class, 'rejectOrder'])->name('orders.reject');
+            Route::patch('/orders/{serviceOrder}/status', [ServiceManagementController::class, 'updateOrderStatus'])->name('orders.status');
+            Route::put('/branding', [ServiceManagementController::class, 'updateBranding'])->name('branding.update');
+            Route::delete('/branding/logo', [ServiceManagementController::class, 'destroyBrandingLogo'])->name('branding.logo.destroy');
+            Route::get('/{service}/edit', [ServiceManagementController::class, 'edit'])->name('edit');
+            Route::put('/{service}', [ServiceManagementController::class, 'update'])->name('update');
+            Route::patch('/{service}/toggle-publish', [ServiceManagementController::class, 'togglePublish'])->name('toggle-publish');
+            Route::delete('/{service}', [ServiceManagementController::class, 'destroy'])->name('destroy');
+        });
 
         // Phase 5: Analytics, Student Directory & Certificate Verification (Super Admins + Read-Only Support; Teacher blocked)
         Route::middleware('role:super_admin_1,super_admin_2,support')->group(function (): void {

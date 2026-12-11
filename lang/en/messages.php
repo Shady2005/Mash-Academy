@@ -242,4 +242,16 @@ return [
     'copy' => 'Copy',
     'copied' => 'Copied!',
     'request_bank_details_whatsapp' => 'Request Bank Details via WhatsApp',
+
+    // Freelance Services Hub (Dual Identity: Academic vs Services)
+    'academic_mode' => 'Academic',
+    'services_mode' => 'Services',
+    'services_hub' => 'Services Hub',
+    'explore_services' => 'Explore Services',
+    'request_custom_project' => 'Request Custom Project',
+    'view_details_order' => 'View Details & Order',
+    'my_service_orders' => 'My Service Orders',
+    'service_orders_inbox' => 'Service Orders Inbox',
+    'services_branding' => 'Services Brand & Logo',
+    'delivery_in_days' => 'Delivery in :days days',
 ];

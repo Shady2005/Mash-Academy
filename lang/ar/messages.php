@@ -242,4 +242,16 @@ return [
     'copy' => 'نسخ',
     'copied' => 'تم النسخ!',
     'request_bank_details_whatsapp' => 'اطلب بيانات الحساب البنكي عبر واتساب',
+
+    // Freelance Services Hub (Dual Identity: Academic vs Services)
+    'academic_mode' => 'الأكاديمية',
+    'services_mode' => 'الخدمات',
+    'services_hub' => 'مركز الخدمات',
+    'explore_services' => 'تصفح الخدمات',
+    'request_custom_project' => 'اطلب مشروعاً مخصصاً',
+    'view_details_order' => 'التفاصيل والطلب',
+    'my_service_orders' => 'طلباتي للخدمات',
+    'service_orders_inbox' => 'طلبات الخدمات والمدفوعات',
+    'services_branding' => 'هوية وشعار قسم الخدمات',
+    'delivery_in_days' => 'التسليم خلال :days أيام',
 ];

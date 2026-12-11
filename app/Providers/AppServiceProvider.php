@@ -35,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage-consultations', fn (User $user): bool => $user->is_active && ! $user->isBlocked() && $user->isInstructor());
         Gate::define('manage-announcements', fn (User $user): bool => $user->is_active && ! $user->isBlocked() && ($user->isSuperAdmin() || $user->isTeacher()));
         Gate::define('manage-support-chat', fn (User $user): bool => $user->is_active && ! $user->isBlocked() && ($user->isSuperAdmin() || $user->isSupport()));
+        Gate::define('manage-services', fn (User $user): bool => $user->is_active && ! $user->isBlocked() && $user->isStaff());
+        Gate::define('manage-services-branding', fn (User $user): bool => $user->is_active && ! $user->isBlocked() && $user->isSuperAdmin());
         Gate::define('manage-users', fn (User $user): bool => $user->is_active && ! $user->isBlocked() && $user->isStaff());
         Gate::define('view-marketing', fn (User $user): bool => $user->is_active && ! $user->isBlocked() && $user->isStaff());
         Gate::define('manage-marketing', fn (User $user): bool => $user->is_active && ! $user->isBlocked() && $user->isSuperAdmin());
@@ -55,11 +57,13 @@ class AppServiceProvider extends ServiceProvider
         View::composer('*', function ($view): void {
             $settings = AcademySetting::defaults();
             $logoUrl = null;
+            $servicesLogoUrl = null;
             $instapayQrUrl = null;
 
             try {
                 $settings = AcademySetting::allSettings();
                 $logoUrl = AcademySetting::logoUrl();
+                $servicesLogoUrl = AcademySetting::servicesLogoUrl();
                 $instapayQrUrl = AcademySetting::instapayQrUrl();
             } catch (\Throwable) {
                 // Gracefully fall back to defaults before migrations exist.
@@ -67,6 +71,7 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('academySettings', $settings);
             $view->with('academyLogoUrl', $logoUrl);
+            $view->with('servicesLogoUrl', $servicesLogoUrl);
             if (! array_key_exists('instapayQrUrl', $view->getData())) {
                 $view->with('instapayQrUrl', $instapayQrUrl);
             }

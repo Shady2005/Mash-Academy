@@ -8,6 +8,7 @@ use App\Models\CourseQuestion;
 use App\Models\Enrollment;
 use App\Models\FinalProjectSubmission;
 use App\Models\PaymentRequest;
+use App\Models\ServiceOrder;
 use App\Models\User;
 use App\Notifications\PlatformNotification;
 use Illuminate\Support\Facades\Notification;
@@ -195,6 +196,54 @@ class NotificationDispatcher
             url: route('consultations.index'),
             icon: 'bi-calendar-check-fill',
             category: 'consultation'
+        ));
+    }
+
+    public function notifyServiceOrderSubmitted(ServiceOrder $order): void
+    {
+        $recipients = User::query()
+            ->whereIn('role', [UserRole::SuperAdmin1->value, UserRole::SuperAdmin2->value])
+            ->where('is_active', true)
+            ->where('is_blocked', false)
+            ->get();
+
+        if ($order->provider && $order->provider->is_active && ! $order->provider->isBlocked()) {
+            $recipients = $recipients->push($order->provider)->unique('id');
+        }
+
+        if ($recipients->isEmpty()) {
+            return;
+        }
+
+        $clientName = $order->client?->name ?? 'A client';
+        $serviceTitle = $order->service?->title_en ?? 'Service';
+
+        Notification::send($recipients, new PlatformNotification(
+            title: "New Service Order {$order->order_code}",
+            message: "{$clientName} submitted order {$order->order_code} for \"{$serviceTitle}\".",
+            url: route('admin.services.orders.index'),
+            icon: 'bi-briefcase-fill',
+            category: 'service'
+        ));
+    }
+
+    public function notifyServiceOrderStatusUpdated(ServiceOrder $order): void
+    {
+        $client = $order->client;
+        if (! $client || $client->trashed()) {
+            return;
+        }
+
+        $serviceTitle = $order->service?->title_en ?? 'Service';
+        $label = $order->statusLabel('en');
+        $note = $order->admin_notes ? " Note: {$order->admin_notes}" : '';
+
+        $client->notify(new PlatformNotification(
+            title: "Service Order {$order->order_code}: {$label}",
+            message: "Your order for \"{$serviceTitle}\" is now {$label}.{$note}",
+            url: route('services.orders.index'),
+            icon: 'bi-briefcase-fill',
+            category: 'service'
         ));
     }
 }

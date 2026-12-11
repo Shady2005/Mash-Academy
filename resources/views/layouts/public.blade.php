@@ -38,6 +38,10 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="publicNavbar">
+                    <div class="d-flex align-items-center my-2 my-lg-0 ms-lg-3">
+                        @include('partials.mode-switcher', ['activeMode' => 'academic'])
+                    </div>
+
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('home') ? 'active fw-semibold' : '' }}" href="{{ route('home') }}">{{ __('messages.home') }}</a>

@@ -64,6 +64,11 @@ class AcademySetting extends Model
             'enable_ai_admin_tools' => '1',
             'enable_ai_student_tutor' => '0',
             'ai_student_daily_limit' => '20',
+            // Independent Freelance Services Hub Branding
+            'services_brand_name_en' => 'Mash Services',
+            'services_brand_name_ar' => 'خدمات ماش',
+            'services_logo_path' => null,
+            'services_usd_rate' => '50',
         ];
     }
 
@@ -300,5 +305,35 @@ class AcademySetting extends Model
         }
 
         return Storage::disk('public')->url($path);
+    }
+
+    public static function servicesLogoUrl(): ?string
+    {
+        $path = self::getValue('services_logo_path');
+
+        if (! $path) {
+            return null;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        return asset('storage/'.ltrim($path, '/'));
+    }
+
+    public static function servicesBrandName(?string $locale = null, ?array $settings = null): string
+    {
+        $lang = $locale ?? App::getLocale();
+        $source = $settings ?? self::allSettings();
+
+        if ($lang === 'ar') {
+            $ar = trim((string) ($source['services_brand_name_ar'] ?? ''));
+            if ($ar !== '') {
+                return $ar;
+            }
+        }
+
+        return trim((string) ($source['services_brand_name_en'] ?? 'Mash Services')) ?: 'Mash Services';
     }
 }

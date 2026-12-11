@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Course;
 use App\Models\CoursePackage;
 use App\Models\PromoCode;
+use App\Models\Service;
 
 class PromoCodeService
 {
@@ -111,6 +112,39 @@ class PromoCodeService
         }
 
         if ($instructorId === null || (int) $result['promo']->created_by !== $instructorId) {
+            return $this->fail(
+                __('messages.promo_wrong_instructor'),
+                $result['original_price'],
+                $result['currency']
+            );
+        }
+
+        return $result;
+    }
+
+    /**
+     * Validate a promo code against a freelance service (strictly scoped to service.user_id).
+     *
+     * @return array{
+     *   valid: bool,
+     *   promo: ?PromoCode,
+     *   error: ?string,
+     *   original_price: float,
+     *   discount_amount: float,
+     *   final_price: float,
+     *   currency: string
+     * }
+     */
+    public function evaluateForService(string $rawCode, Service $service): array
+    {
+        $price = (float) ($service->price_egp ?? 0);
+        $result = $this->evaluateAmount($rawCode, $price, 'EGP');
+
+        if (! $result['valid'] || ! $result['promo']) {
+            return $result;
+        }
+
+        if ((int) $result['promo']->created_by !== (int) $service->user_id) {
             return $this->fail(
                 __('messages.promo_wrong_instructor'),
                 $result['original_price'],

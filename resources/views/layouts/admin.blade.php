@@ -25,7 +25,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" crossorigin="anonymous">
     <link href="{{ asset('css/mash-academy.css') }}" rel="stylesheet">
 </head>
-<body>
+<body class="@yield('body-class')">
     <div class="ma-admin-wrapper">
         {{-- Desktop Sidebar --}}
         <aside class="ma-sidebar d-none d-lg-flex" aria-label="Admin Sidebar">
@@ -49,6 +49,18 @@
                     <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">
                         <i class="bi bi-people-fill" aria-hidden="true"></i>
                         <span>{{ __('messages.users_management') }}</span>
+                    </a>
+                @endcan
+
+                @can('manage-services')
+                    <div class="ma-sidebar-section" style="color: #fca5a5;">💼 {{ __('messages.services_hub') }}</div>
+                    <a class="nav-link {{ request()->routeIs('admin.services.index', 'admin.services.create', 'admin.services.edit') ? 'active' : '' }}" href="{{ route('admin.services.index') }}">
+                        <i class="bi bi-briefcase-fill" aria-hidden="true"></i>
+                        <span>{{ __('messages.services_mode') }}</span>
+                    </a>
+                    <a class="nav-link {{ request()->routeIs('admin.services.orders.*') ? 'active' : '' }}" href="{{ route('admin.services.orders.index') }}">
+                        <i class="bi bi-bag-check-fill" aria-hidden="true"></i>
+                        <span>{{ __('messages.service_orders_inbox') }}</span>
                     </a>
                 @endcan
 
@@ -218,6 +230,14 @@
                     @can('manage-users')
                         <a class="nav-link text-white rounded {{ request()->routeIs('admin.users.*') ? 'bg-navy-accent fw-semibold' : '' }}" href="{{ route('admin.users.index') }}">
                             <i class="bi bi-people-fill me-2" aria-hidden="true"></i>{{ __('messages.users_management') }}
+                        </a>
+                    @endcan
+                    @can('manage-services')
+                        <a class="nav-link text-white rounded {{ request()->routeIs('admin.services.index', 'admin.services.create', 'admin.services.edit') ? 'bg-crimson fw-semibold' : '' }}" href="{{ route('admin.services.index') }}">
+                            <i class="bi bi-briefcase-fill me-2" aria-hidden="true"></i>{{ __('messages.services_mode') }}
+                        </a>
+                        <a class="nav-link text-white rounded {{ request()->routeIs('admin.services.orders.*') ? 'bg-crimson fw-semibold' : '' }}" href="{{ route('admin.services.orders.index') }}">
+                            <i class="bi bi-bag-check-fill me-2" aria-hidden="true"></i>{{ __('messages.service_orders_inbox') }}
                         </a>
                     @endcan
                     @can('view-analytics')

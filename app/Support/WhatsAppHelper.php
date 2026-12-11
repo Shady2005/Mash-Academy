@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use App\Models\AcademySetting;
 use App\Models\Enrollment;
 use App\Models\PaymentRequest;
+use App\Models\ServiceOrder;
 use App\Models\User;
 
 class WhatsAppHelper
@@ -108,6 +110,22 @@ class WhatsAppHelper
         $msg = $locale === 'ar'
             ? "مرحباً أكاديمية ماش، أنا خارج مصر وأرغب في استلام بيانات الحساب البنكي (IBAN/SWIFT) للتحويل{$itemClauseAr}."
             : "Hello Mash Academy, I am outside Egypt and would like to receive the Bank Account Details (IBAN/SWIFT) for direct transfer{$itemClauseEn}.";
+
+        return self::buildUrl($phone, $msg);
+    }
+
+    public static function forServiceOrder(ServiceOrder $order, string $locale = 'en'): ?string
+    {
+        $phone = $order->service?->whatsapp_number
+            ?: ($order->provider?->outside_egypt_contact_phone
+                ?: ($order->provider?->phone
+                    ?: (AcademySetting::getValue('whatsapp_number') ?: AcademySetting::getValue('contact_phone'))));
+
+        $title = $order->service?->localizedTitle($locale) ?? 'Service';
+
+        $msg = $locale === 'ar'
+            ? "مرحباً، أستفسر بخصوص طلب الخدمة رقم {$order->order_code} لخدمة «{$title}»."
+            : "Hello, I am following up on my service order {$order->order_code} for \"{$title}\".";
 
         return self::buildUrl($phone, $msg);
     }

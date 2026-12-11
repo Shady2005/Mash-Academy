@@ -628,6 +628,32 @@ Three additional platform features were integrated via additive migrations (`202
 
 ---
 
+## 10. Freelance Services Hub (`Services` Division) — Dual-Identity Portal `[STATUS: COMPLETED]`
+
+Integrated via additive migration (`2026_12_11_000001_create_freelance_services_tables`) without wiping any existing data (and keeping both ON HOLD Future Phases untouched):
+
+1. **Unified Authentication & Dual-Identity Navigation (`Academic` vs. `Services`):**
+   - Single sign-in/sign-up via existing `users` table across both Academic Courses and the Freelance Services Hub.
+   - Dual-pill header switcher (`🎓 Academic` vs. `💼 Services`) embedded across Public, Student, and Services layouts (`partials/mode-switcher`).
+   - **Independent Crimson Red Identity:** Entire `/services` portal, `/my-service-orders`, and `/admin/services*` dashboard section use **White (`#FFFFFF`)**, **Black (`#0F0F0F`)**, and **Crimson Red (`#DC2626` / `#B91C1C`)** via `.ma-services-theme`, supporting Light/Dark Mode and English (LTR) / Arabic (RTL).
+   - **Independent Services Brand Name & Logo:** `services_brand_name_en`, `services_brand_name_ar`, `services_logo_path`, and `services_usd_rate` stored in `academy_settings`, editable exclusively by **Super Admin 1 (`super_admin_1`)** and **Super Admin 2 (`super_admin_2`)** (`403` for `teacher` & `support`).
+
+2. **Database Schema & Models (`services` & `service_orders`):**
+   - `services` (`App\Models\Service`): Provider `user_id` (any of the 4 staff roles), `category` (`web`, `mobile`, `design`, `data`, `video`, `consult`), `icon_or_cover`, bilingual titles/descriptions/deliverables JSON, `pricing_mode` (`fixed` / `from` / `quote`), `price_egp`, `delivery_days`, `is_published`, plus per-service payment fields (`instapay_handle`, `instapay_qr_path`, `telda_username`, `telda_qr_path`, `wallet_number`, `wallet_qr_path`, `paypal_link`, `paypal_qr_path`, `binance_pay_id`, `binance_qr_path`, `whatsapp_number`) with automatic fallback to the staff member's saved profile payment settings.
+   - `service_orders` (`App\Models\ServiceOrder`): `order_code` (`SV-1001`+), `service_id`, `user_id`, `provider_id`, `project_details`, `reference_links`, `deadline_date`, `sender_contact`, `payment_method` (`instapay`, `telda`, `e_wallet`, `paypal`, `binance`, `custom_quote`), `promo_code_id`, amounts, `screenshot_path`, `status` (`pending_verification`, `in_progress`, `under_review`, `completed`, `rejected`), `admin_notes`, `approved_at`, `completed_at`.
+
+3. **Client-Facing Services Portal (`/services`, `/services/{service}`, `/my-service-orders`):**
+   - **Services Catalog (`/services`):** Crimson/Black hero with `"Explore Services"` and `"Request Custom Project"` CTAs, search + category filter pills, service cards with category badge, provider name/role badge, pricing + approx USD, delivery days, and `"View Details & Order"`.
+   - **Service Details & Unified Checkout (`/services/{service}`):** Scope, deliverables checklist, project brief inputs, service-owner-scoped Promo Code verification (`POST /services/{service}/promo-check`), Inside Egypt (`InstaPay`, `Telda`, `E-Wallet`, disabled `Fawry — Coming Soon`) & Outside Egypt (`PayPal`, `Binance Pay`, Bank Transfer WhatsApp box) dynamically loaded from the service owner, and Transfer Screenshot upload (optional for `Custom Quote` services). Creates `SV-XXXX` in `pending_verification` and notifies the service owner & Super Admins.
+   - **My Service Orders Tracker (`/my-service-orders`):** Visual 4-step pipeline (`Pending Payment Verification` → `In Progress` → `Under Review` → `Completed`), payment proof modal, direct WhatsApp & Support Chat buttons.
+
+4. **Admin Dashboard `Services` Section (All 4 Staff Roles):**
+   - Accessible under `/admin/services` & `/admin/services/orders` to all 4 staff roles (`super_admin_1`, `super_admin_2`, `teacher`, `support`).
+   - Super Admins (1 & 2) exclusively customize Services Brand Name & Logo and manage all platform services & orders.
+   - All 4 staff roles create, edit, toggle publish, and delete their own services with their own payment QRs/handles, preview client transfer screenshots in modals, **Approve** (`In Progress` + client notification) or **Reject** (releasing promo code usage + client notification), and advance project progress (`In Progress` → `Under Review` → `Completed`).
+
+---
+
 ## Future Phase (ON HOLD — DO NOT IMPLEMENT UNLESS EXPLICITLY INSTRUCTED): Student Wallet & Prepaid Top-Up Codes System
 
 **`[STATUS: PLANNED / ON HOLD — DO NOT IMPLEMENT]`**
@@ -672,4 +698,4 @@ Three additional platform features were integrated via additive migrations (`202
 
 ---
 
-*End of plan. All 5 phases, Pre-Sign-Off Enhancements, Post-Launch Modules, Engagement/Streaming Features, and AI Integration Tools are complete and verified. Both Future Phases (Student Wallet & Prepaid Top-Up Codes System and Two-Factor Login Verification Code / Email OTP) remain strictly ON HOLD until explicitly authorized.*
+*End of plan. All 5 phases, Pre-Sign-Off Enhancements, Post-Launch Modules, Engagement/Streaming Features, AI Integration Tools, Regional Payment Methods, and the Freelance Services Hub (`Services` Division) are complete and verified. Both Future Phases (Student Wallet & Prepaid Top-Up Codes System and Two-Factor Login Verification Code / Email OTP) remain strictly ON HOLD until explicitly authorized.*
